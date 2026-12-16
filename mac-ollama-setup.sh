@@ -19,14 +19,14 @@
 # use at your own risk. Not affiliated with Apple or Ollama.
 set -eu
 
-VERSION=1.2.0
+VERSION=1.2.1
 OLLAMA_VER=v0.40.22
 SHA=5e6a73767627f0acf6df31e3b53382507d334ef070b7ddce8a21ab1c8508f14f
 LABEL=internal.ollama.serve
 PORT=11434
 # oask (github.com/baldwinsung/oask), pinned: used to test the install
-OASK_COMMIT=87955d77407c2297cd569f550f58ba15d3a9c24f
-OASK_SHA=c0901176663fcee6da209debdaa20a0701b52892bf25ef5ea1b78b9f6128573a
+OASK_COMMIT=69046ccf113bd22aacbd7b11638925381a699aa3
+OASK_SHA=b35583310a6c90ac2784e41b86277298ccdbd1e4d1ab51d2a9de32c02e2acd5b
 
 main() {  # the whole script is read before anything runs (curl | sh)
   APPDIR=${MACOLLAMA_ROOT:-}/Applications
