@@ -19,7 +19,7 @@
 # use at your own risk. Not affiliated with Apple or Ollama.
 set -eu
 
-VERSION=1.1.0
+VERSION=1.2.0
 OLLAMA_VER=v0.40.22
 SHA=5e6a73767627f0acf6df31e3b53382507d334ef070b7ddce8a21ab1c8508f14f
 LABEL=internal.ollama.serve
@@ -79,7 +79,7 @@ main() {  # the whole script is read before anything runs (curl | sh)
   mem=$(( $(sysctl -n hw.memsize) / 1073741824 ))
   if [ -z "$MODELS" ]; then
     if [ "$mem" -ge 32 ]; then MODELS="qwen3:14b gemma3:27b"
-    elif [ "$mem" -ge 16 ]; then MODELS="qwen3:8b gemma3:12b"
+    elif [ "$mem" -ge 16 ]; then MODELS="qwen3:8b"
     else MODELS="qwen3:4b"; fi
   fi
 

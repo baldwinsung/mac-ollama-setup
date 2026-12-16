@@ -38,10 +38,10 @@ curl -fsSL https://raw.githubusercontent.com/baldwinsung/mac-ollama-setup/main/m
 | Memory | Models | Download |
 |---|---|---|
 | under 16 GB | `qwen3:4b` | about 2.5 GB |
-| 16 GB | `qwen3:8b`, `gemma3:12b` | about 13 GB |
+| 16 GB | `qwen3:8b` | about 5 GB |
 | 32 GB and up | `qwen3:14b`, `gemma3:27b` | about 27 GB |
 
-On an M4 Mac mini with 16 GB, `qwen3:8b` ran at about 20 tokens/s and `gemma3:12b` at 13.
+On an M4 Mac mini with 16 GB, `qwen3:8b` ran at about 20 tokens/s (`gemma3:12b` managed 13, so it is not installed by default).
 
 ## Options
 
