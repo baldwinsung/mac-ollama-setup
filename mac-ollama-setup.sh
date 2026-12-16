@@ -19,11 +19,14 @@
 # use at your own risk. Not affiliated with Apple or Ollama.
 set -eu
 
-VERSION=1.0.0
+VERSION=1.1.0
 OLLAMA_VER=v0.40.22
 SHA=5e6a73767627f0acf6df31e3b53382507d334ef070b7ddce8a21ab1c8508f14f
 LABEL=internal.ollama.serve
 PORT=11434
+# oask (github.com/baldwinsung/oask), pinned: used to test the install
+OASK_COMMIT=87955d77407c2297cd569f550f58ba15d3a9c24f
+OASK_SHA=c0901176663fcee6da209debdaa20a0701b52892bf25ef5ea1b78b9f6128573a
 
 main() {  # the whole script is read before anything runs (curl | sh)
   APPDIR=${MACOLLAMA_ROOT:-}/Applications
@@ -158,8 +161,28 @@ P
     ok "never sleeps, restarts after a power cut"
   fi
 
-  printf '\n  %sDone.%s Try it:\n' "$G" "$X"
-  printf '    %s run %s\n\n' "$BIN" "${MODELS%% *}"
+  step "Testing"
+  test_server
+}
+
+# fetch oask into ~/bin and let it check the server; without Python, ask Ollama
+# directly. A failure here does not undo the install.
+test_server() {
+  first=${MODELS%% *}
+  url=http://127.0.0.1:$PORT
+  if xcode-select -p >/dev/null 2>&1 &&
+     curl -fsSL -o "$tmp/oask" "https://raw.githubusercontent.com/baldwinsung/oask/$OASK_COMMIT/oask" &&
+     echo "$OASK_SHA  $tmp/oask" | shasum -a 256 -c - >/dev/null; then
+    mkdir -p "$HOME/bin"
+    cp "$tmp/oask" "$HOME/bin/oask"; chmod +x "$HOME/bin/oask"
+    "$HOME/bin/oask" --url "$url" --model "$first" --test || die "installed, but the test failed"
+    printf '\n  %sDone.%s Try it:  ~/bin/oask "what is a VLAN?"\n\n' "$G" "$X"
+  else
+    OLLAMA_HOST=127.0.0.1:$PORT "$BIN" run "$first" "Reply with one word: ready." ||
+      die "installed, but the test failed"
+    echo "  (oask not installed: it needs Python 3, from xcode-select --install)"
+    printf '\n  %sDone.%s Try it:  %s run %s\n\n' "$G" "$X" "$BIN" "$first"
+  fi
 }
 
 step() { printf '\n  %s==%s %s\n' "$C" "$X" "$1"; }

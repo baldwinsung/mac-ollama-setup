@@ -33,6 +33,7 @@ curl -fsSL https://raw.githubusercontent.com/baldwinsung/mac-ollama-setup/main/m
 3. Adds a system service, so Ollama runs after a reboot with nobody logged in, and you can set it up over SSH.
 4. Downloads models that fit your memory.
 5. Asks whether the Mac should stop sleeping.
+6. Installs [oask](https://github.com/baldwinsung/oask) in `~/bin` and uses it to test the server (needs Python 3; otherwise it tests with `ollama run`).
 
 | Memory | Models | Download |
 |---|---|---|
@@ -78,7 +79,7 @@ curl http://your-mac.local:11434/api/generate \
 
 ## See also
 
-[mac-info](https://github.com/baldwinsung/mac-info) · [mac-wut](https://github.com/baldwinsung/mac-wut)
+[mac-info](https://github.com/baldwinsung/mac-info) · [mac-wut](https://github.com/baldwinsung/mac-wut) · [oask](https://github.com/baldwinsung/oask)
 
 ## Disclaimer
 
