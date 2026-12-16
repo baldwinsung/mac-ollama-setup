@@ -51,13 +51,16 @@ On an M4 Mac mini with 16 GB, `qwen3:8b` ran at about 20 tokens/s (`gemma3:12b` 
 | `--lan` | other machines on your network can connect |
 | `--local` | back to this Mac only |
 | `--models "a b"` | pick the models |
+| `--context N` | context length in tokens (default 32768 with 16 GB or more; `0` leaves it to Ollama) |
 | `--no-sleep` / `--keep-sleep` | answer the sleep question in advance |
 | `--yes` | replace an existing `Ollama.app` without asking |
 | `--uninstall` | remove the service and app (models stay in `~/.ollama`) |
 
 With `curl | sh`, put options after `sh -s --`, for example `| sh -s -- --lan`.
 
-A re-run keeps your `--lan` and proxy settings.
+A re-run keeps your `--lan`, `--context` and proxy settings.
+
+A longer context uses more memory: `qwen3:8b` at 32768 takes about 10 GB.
 
 ## Before you use `--lan`
 

@@ -8,6 +8,7 @@
 #   sh mac-ollama-setup.sh --lan        other machines may connect (no password!)
 #   sh mac-ollama-setup.sh --local      back to this Mac only
 #   --models "qwen3:8b gemma3:12b"      choose the models yourself
+#   --context 32768                     context length in tokens (0 = Ollama's own)
 #   --no-sleep | --keep-sleep           do not ask about sleep
 #   --yes                               do not ask before replacing Ollama.app
 #   --uninstall                         remove the service and app, keep models
@@ -19,7 +20,7 @@
 # use at your own risk. Not affiliated with Apple or Ollama.
 set -eu
 
-VERSION=1.2.1
+VERSION=1.3.0
 OLLAMA_VER=v0.40.22
 SHA=5e6a73767627f0acf6df31e3b53382507d334ef070b7ddce8a21ab1c8508f14f
 LABEL=internal.ollama.serve
@@ -39,15 +40,17 @@ main() {  # the whole script is read before anything runs (curl | sh)
     Y=$(printf '\033[1;33m') D=$(printf '\033[2m') X=$(printf '\033[0m')
   fi
 
-  MODE='' MODELS='' SLEEP=ask YES=0 UNINSTALL=0
+  MODE='' MODELS='' CTX='' SLEEP=ask YES=0 UNINSTALL=0
   while [ $# -gt 0 ]; do
     case $1 in
       --lan) MODE=lan ;; --local) MODE=local ;;
       --models) [ $# -gt 1 ] || die "--models needs a list"; MODELS=$2; shift ;;
+      --context) [ $# -gt 1 ] || die "--context needs a number"; CTX=$2; shift
+        case $CTX in ''|*[!0-9]*) die "--context needs a number" ;; esac ;;
       --no-sleep) SLEEP=off ;; --keep-sleep) SLEEP=keep ;;
       --yes) YES=1 ;; --uninstall) UNINSTALL=1 ;;
       --version) echo "mac-ollama-setup $VERSION"; return 0 ;;
-      -h|--help) echo "usage: mac-ollama-setup [--lan|--local] [--models \"a b\"] [--no-sleep|--keep-sleep] [--yes] [--uninstall]"; return 0 ;;
+      -h|--help) echo "usage: mac-ollama-setup [--lan|--local] [--models \"a b\"] [--context N] [--no-sleep|--keep-sleep] [--yes] [--uninstall]"; return 0 ;;
       *) die "unknown option $1 (try --help)" ;;
     esac
     shift
@@ -77,6 +80,14 @@ main() {  # the whole script is read before anything runs (curl | sh)
   fi
 
   mem=$(( $(sysctl -n hw.memsize) / 1073741824 ))
+  # Ollama's own default can be only 4096 tokens, too few for coding tools, which
+  # cannot ask for more. A re-run keeps the value already set.
+  if [ -z "$CTX" ] && [ -f "$PLIST" ]; then
+    CTX=$(sed -n 's/.*<key>OLLAMA_CONTEXT_LENGTH<\/key><string>\([0-9]*\)<\/string>.*/\1/p' "$PLIST")
+  fi
+  if [ -z "$CTX" ]; then
+    CTX=0; [ "$mem" -lt 16 ] || CTX=32768
+  fi
   if [ -z "$MODELS" ]; then
     if [ "$mem" -ge 32 ]; then MODELS="qwen3:14b gemma3:27b"
     elif [ "$mem" -ge 16 ]; then MODELS="qwen3:8b"
@@ -85,6 +96,7 @@ main() {  # the whole script is read before anything runs (curl | sh)
 
   printf '\n  %smac-ollama-setup%s  %sOllama %s · %s GB memory%s\n' "$B" "$X" "$D" "$OLLAMA_VER" "$mem" "$X"
   printf '  %sModels%s  %s\n' "$C" "$X" "$MODELS"
+  [ "$CTX" = 0 ] || printf '  %sContext%s %s tokens\n' "$C" "$X" "$CTX"
   if [ $MODE = lan ]; then
     printf '  %sListens%s %son the network, port %s: Ollama has no password, so anyone%s\n' "$C" "$X" "$Y" "$PORT" "$X"
     printf '          %swho can reach this Mac can use it.%s\n' "$Y" "$X"
@@ -126,6 +138,7 @@ main() {  # the whole script is read before anything runs (curl | sh)
   <key>EnvironmentVariables</key><dict>
     <key>HOME</key><string>$HOME</string>
     <key>OLLAMA_HOST</key><string>$HOST:$PORT</string>
+    <key>OLLAMA_CONTEXT_LENGTH</key><string>$CTX</string>
 $extra
   </dict>
   <key>RunAtLoad</key><true/>
