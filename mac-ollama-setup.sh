@@ -7,7 +7,7 @@
 #   sh mac-ollama-setup.sh              this Mac only (listens on 127.0.0.1)
 #   sh mac-ollama-setup.sh --lan        other machines may connect (no password!)
 #   sh mac-ollama-setup.sh --local      back to this Mac only
-#   --models "qwen3:8b gemma3:12b"      choose the models yourself
+#   --models "qwen3:8b qwen3:4b"        choose the models yourself
 #   --context 32768                     context length in tokens (0 = Ollama's own)
 #   --no-sleep | --keep-sleep           do not ask about sleep
 #   --yes                               do not ask before replacing Ollama.app
@@ -20,7 +20,7 @@
 # use at your own risk. Not affiliated with Apple or Ollama.
 set -eu
 
-VERSION=1.3.0
+VERSION=1.3.1
 OLLAMA_VER=v0.40.22
 SHA=5e6a73767627f0acf6df31e3b53382507d334ef070b7ddce8a21ab1c8508f14f
 LABEL=internal.ollama.serve
@@ -89,7 +89,7 @@ main() {  # the whole script is read before anything runs (curl | sh)
     CTX=0; [ "$mem" -lt 16 ] || CTX=32768
   fi
   if [ -z "$MODELS" ]; then
-    if [ "$mem" -ge 32 ]; then MODELS="qwen3:14b gemma3:27b"
+    if [ "$mem" -ge 32 ]; then MODELS="qwen3:14b"
     elif [ "$mem" -ge 16 ]; then MODELS="qwen3:8b"
     else MODELS="qwen3:4b"; fi
   fi
